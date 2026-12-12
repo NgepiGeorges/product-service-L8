@@ -1,115 +1,97 @@
-name: Build, Test, and Deploy
+# AI DISCLOSURE: Adapted from the CST8915 Lab 9 workflow with help from Claude (Anthropic, 2026).
+# Reviewed by Georges Ndongmo Ngepi for the CST8915 Final Project (Best Buy prototype).
+#
+# One workflow, copied into every component repository. Three jobs:
+#   1. test    -> runs ci/unit-tests.sh if the repo has one
+#   2. build   -> builds the Docker image and pushes two tags: <commit-sha> and "bestbuy"
+#   3. deploy  -> updates the image of the matching Kubernetes object in AKS
+#
+# Repository SECRETS:   DOCKER_USERNAME, DOCKER_PASSWORD (Docker Hub access token), KUBE_CONFIG_DATA (base64 kubeconfig)
+# Repository VARIABLES: DOCKER_IMAGE_NAME (example: store-front)
+#                       K8S_KIND          (deployment or cronjob; default deployment)
+#                       DEPLOYMENT_NAME   (name of the Deployment/CronJob in AKS)
+#                       CONTAINER_NAME    (name of the container inside it)
+
+name: CI/CD - Best Buy
 
 on:
   push:
-    branches:
-      - main # Trigger on pushes to the main branch
+    branches: [main]
+  workflow_dispatch:   # adds a "Run workflow" button in the Actions tab
 
 env:
-  # For example, a student's Docker Hub username plus store-front:lab8
-  LAB8_IMAGE: ${{ secrets.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }}
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  IMAGE: ${{ secrets.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }}
 
 jobs:
-  # Step 1: Build Job (Unit Test and Build Docker Image)
-  # Build a packaged version of the application that can run in any Docker environment.
-  Build:
+  test:
+    name: Unit tests
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
+      - name: Check out the code
+        uses: actions/checkout@v4
 
-      - name: Install Dependencies
-        run: echo "Simulating Install Dependencies... Install Dependencies completed successfully!"
+      - name: Run unit tests (ci/unit-tests.sh)
+        run: |
+          if [ -f ci/unit-tests.sh ]; then
+            bash ci/unit-tests.sh
+          else
+            echo "::notice::No ci/unit-tests.sh in this repository - no unit tests to run."
+          fi
 
-      #Test individual units or components of the code in isolation, such as functions, or classes.
-      - name: Unit Tests
-        run: echo "Simulating unit tests... Test execution completed successfully!"
+  build:
+    name: Build and push image
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
 
-      - name: Log in to Docker
-        uses: docker/login-action@v2
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Build and push the test image
-        run: |
-          # Replace the Lab 8 tag with a test tag unique to this run.
-          test_image="${LAB8_IMAGE%:*}:test-${GITHUB_RUN_ID}"
-          docker pull "$LAB8_IMAGE"
-          docker build --cache-from "$LAB8_IMAGE" --build-arg BUILDKIT_INLINE_CACHE=1 -t "$test_image" .
-          docker push "$test_image"
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-  # Step 2: Test Job (Integration Tests)
-  # Run automated tests against the containerized application to ensure it behaves as expected.
-  Test:
-    runs-on: ubuntu-latest
-
-    # Ensure the Test job only runs if Build pass
-    needs: Build
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-
-      # Validate the interactions between different parts of the application
-      - name: Integration Tests
-        run: echo "Simulating integration tests... Test execution completed successfully!"
-
-  # Step 3: Release Job (Release Docker Image)
-  # Package the tested container images with version tags and push them to a container registry.
-  Release:
-    runs-on: ubuntu-latest
-
-    # Ensure the Release job only runs if Test pass
-    needs: Test
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-
-      - name: Log in to Docker
-        uses: docker/login-action@v2
+      - name: Build and push
+        uses: docker/build-push-action@v6
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          context: .
+          push: true
+          build-args: APP_VERSION=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:bestbuy
 
-      - name: Publish the tested image under the Lab 8 tag
-        run: |
-          test_image="${LAB8_IMAGE%:*}:test-${GITHUB_RUN_ID}"
-          docker pull "$test_image"
-          docker tag "$test_image" "$LAB8_IMAGE"
-          docker push "$LAB8_IMAGE"
-
-  # Step 4: Deploy Job
-  # Deploy the container image to a container orchestrator, such as K8s.
-  Deploy:
+  deploy:
+    name: Deploy to AKS
+    needs: build
     runs-on: ubuntu-latest
-
-    # Ensure the Deploy job only runs if the Release is successful
-    needs: Release
-
     steps:
-      - name: Deploy to AKS
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Update the image in AKS
         env:
           KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
+          K8S_KIND: ${{ vars.K8S_KIND || 'deployment' }}
           DEPLOYMENT_NAME: ${{ vars.DEPLOYMENT_NAME }}
           CONTAINER_NAME: ${{ vars.CONTAINER_NAME }}
         run: |
-          echo "$KUBE_CONFIG_DATA" | base64 -d > kubeconfig
-          export KUBECONFIG=kubeconfig
-          kubectl set image "deployment/$DEPLOYMENT_NAME" "$CONTAINER_NAME=$LAB8_IMAGE"
-          kubectl rollout restart "deployment/$DEPLOYMENT_NAME"
-      - name: Verify Deployment
-        env:
-          KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
-          DEPLOYMENT_NAME: ${{ vars.DEPLOYMENT_NAME }}
-        run: |
-          echo "$KUBE_CONFIG_DATA" | base64 -d > kubeconfig
-          export KUBECONFIG=kubeconfig
-          kubectl rollout status deployment/$DEPLOYMENT_NAME
-          kubectl get pods -o wide
+          if [ -z "$KUBE_CONFIG_DATA" ]; then
+            echo "::warning::KUBE_CONFIG_DATA is empty - image was pushed, deploy step skipped."
+            exit 0
+          fi
+          mkdir -p ~/.kube
+          echo "$KUBE_CONFIG_DATA" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+          echo "Deploying $IMAGE:${GITHUB_SHA} to $K8S_KIND/$DEPLOYMENT_NAME ($CONTAINER_NAME)"
+          kubectl set image "$K8S_KIND/$DEPLOYMENT_NAME" "$CONTAINER_NAME=$IMAGE:${GITHUB_SHA}"
+
+          if [ "$K8S_KIND" = "deployment" ]; then
+            kubectl rollout status "deployment/$DEPLOYMENT_NAME" --timeout=300s
+          fi
+          kubectl get "$K8S_KIND/$DEPLOYMENT_NAME" -o wide
