@@ -1,3 +1,11 @@
+// AI DISCLOSURE: This file was adapted from the course starter code (product-service-L8)
+// with help from Claude (Anthropic, 2026), a generative AI assistant. Reviewed by
+// Georges Ndongmo Ngepi for the CST8915 Final Project (Best Buy prototype).
+//
+// What changed: the pet-store toys were replaced by a Best Buy electronics catalog.
+// IDs and prices must stay the same as in virtual-customer (src/main.rs) and in
+// analytics-exporter (catalog.json), so the analytics results are correct.
+
 use crate::model::Product;
 use crate::configuration::Settings;
 
@@ -5,73 +13,97 @@ pub fn fetch_products(_settings: &Settings) -> Vec<Product> {
     vec![
         Product {
             id: 1,
-            name: "Contoso Catnip's Friend".to_string(),
-            price: 9.99,
-            description: "Watch your feline friend embark on a fishing adventure with Contoso Catnip's Friend toy. Packed with irresistible catnip and dangling fish lure.".to_string(),
-            image: "/catnip.jpg".to_string()
+            name: "Ultrabook 14\" Laptop".to_string(),
+            price: 1199.99,
+            description: "A thin and light 14-inch laptop for school and work. 16 GB of memory, a fast 512 GB SSD and all-day battery life.".to_string(),
+            image: "/images/laptop.svg".to_string()
         },
         Product {
             id: 2,
-            name: "Salty Sailor's Squeaky Squid".to_string(),
-            price: 6.99,
-            description: "Let your dog set sail with the Salty Sailor's Squeaky Squid. This interactive toy provides hours of fun, featuring multiple squeakers and crinkle tentacles.".to_string(),
-            image: "/squid.jpg".to_string()
+            name: "Gaming Laptop 16\"".to_string(),
+            price: 1899.99,
+            description: "A 16-inch gaming laptop with a dedicated graphics card, 32 GB of memory and a 165 Hz screen for smooth games.".to_string(),
+            image: "/images/gaming-laptop.svg".to_string()
         },
         Product {
             id: 3,
-            name: "Mermaid's Mice Trio".to_string(),
-            price: 12.99,
-            description: "Entertain your kitty with the Mermaid's Mice Trio. These adorable plush mice are dressed as mermaids and filled with catnip to captivate their curiosity.".to_string(),
-            image: "/mermaid.jpg".to_string()
+            name: "55\" 4K UHD Smart TV".to_string(),
+            price: 699.99,
+            description: "A 55-inch 4K smart TV with HDR, built-in streaming apps and three HDMI ports.".to_string(),
+            image: "/images/tv.svg".to_string()
         },
         Product {
             id: 4,
-            name: "Ocean Explorer's Puzzle Ball".to_string(),
-            price: 11.99,
-            description: "Challenge your pet's problem-solving skills with the Ocean Explorer's Puzzle Ball. This interactive toy features hidden compartments and treats, providing mental stimulation and entertainment.".to_string(),
-            image: "/ocean.jpg".to_string()
+            name: "65\" OLED 4K TV".to_string(),
+            price: 1999.99,
+            description: "A 65-inch OLED TV with perfect blacks, Dolby Vision and a 120 Hz panel for movies and sports.".to_string(),
+            image: "/images/oled-tv.svg".to_string()
         },
         Product {
             id: 5,
-            name: "Pirate Parrot Teaser Wand".to_string(),
-            price: 8.99,
-            description: "Engage your cat in a playful pursuit with the Pirate Parrot Teaser Wand. The colorful feathers and jingling bells mimic the mischievous charm of a pirate's parrot.".to_string(),
-            image: "/pirate.jpg".to_string()
+            name: "Wireless Noise-Cancelling Headphones".to_string(),
+            price: 349.99,
+            description: "Over-ear Bluetooth headphones with active noise cancelling and up to 30 hours of battery.".to_string(),
+            image: "/images/headphones.svg".to_string()
         },
         Product {
             id: 6,
-            name: "Seafarer's Tug Rope".to_string(),
-            price: 14.99,
-            description: "Tug-of-war meets nautical adventure with the Seafarer's Tug Rope. Made from marine-grade rope, it's perfect for interactive play and promoting dental health in dogs.".to_string(),
-            image: "/tug.jpg".to_string()
+            name: "True Wireless Earbuds".to_string(),
+            price: 179.99,
+            description: "Small Bluetooth earbuds with a charging case, touch controls and water resistance.".to_string(),
+            image: "/images/earbuds.svg".to_string()
         },
         Product {
             id: 7,
-            name: "Seashell Snuggle Bed".to_string(),
-            price: 19.99,
-            description: "Give your furry friend a cozy spot to curl up with the Seashell Snuggle Bed. Shaped like a seashell, this plush bed provides comfort and relaxation for cats and small dogs.".to_string(),
-            image: "/bed.jpg".to_string()
+            name: "Smartphone 128 GB".to_string(),
+            price: 999.99,
+            description: "An unlocked 5G smartphone with a 6.1-inch display, 128 GB of storage and a triple camera.".to_string(),
+            image: "/images/smartphone.svg".to_string()
         },
         Product {
             id: 8,
-            name: "Nautical Knot Ball".to_string(),
-            price: 7.99,
-            description: "Unleash your dog's inner sailor with the Nautical Knot Ball. Made from sturdy ropes, it's perfect for fetching, tugging, and satisfying their chewing needs.".to_string(),
-            image: "/knot.jpg".to_string()
+            name: "10.9\" Tablet 64 GB".to_string(),
+            price: 449.99,
+            description: "A 10.9-inch tablet for reading, video calls and drawing. Wi-Fi, 64 GB of storage.".to_string(),
+            image: "/images/tablet.svg".to_string()
         },
         Product {
             id: 9,
-            name: "Contoso Claw's Crabby Cat Toy".to_string(),
-            price: 3.99,
-            description: "Watch your cat go crazy for Contoso Claw's Crabby Cat Toy. This crinkly and catnip-filled toy will awaken their hunting instincts and provide endless entertainment.".to_string(),
-            image: "/crabby.jpg".to_string()
+            name: "Game Console 1 TB".to_string(),
+            price: 649.99,
+            description: "A home game console with 1 TB of storage, 4K gaming and one wireless controller.".to_string(),
+            image: "/images/console.svg".to_string()
         },
         Product {
             id: 10,
-            name: "Ahoy Doggy Life Jacket".to_string(),
-            price: 5.99,
-            description: "Ensure your furry friend stays safe during water adventures with the Ahoy Doggy Life Jacket. Designed for dogs, this flotation device offers buoyancy and visibility in style.".to_string(),
-            image: "/lifejacket.jpg".to_string()
+            name: "Smartwatch GPS 44 mm".to_string(),
+            price: 399.99,
+            description: "A GPS smartwatch with heart-rate tracking, sleep tracking and notifications from your phone.".to_string(),
+            image: "/images/smartwatch.svg".to_string()
         }
     ]
+}
+
+// Best Buy change: unit tests for the catalog (written with help from Claude, reviewed by Georges).
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catalog_has_ten_products_with_ids_1_to_10() {
+        let products = fetch_products(&Settings::new());
+        assert_eq!(products.len(), 10);
+        let mut ids: Vec<i32> = products.iter().map(|p| p.id).collect();
+        ids.sort();
+        assert_eq!(ids, (1..=10).collect::<Vec<i32>>());
+    }
+
+    #[test]
+    fn every_product_has_a_price_and_a_local_image() {
+        for p in fetch_products(&Settings::new()) {
+            assert!(p.price > 0.0, "product {} has no price", p.id);
+            assert!(p.image.starts_with("/images/") && p.image.ends_with(".svg"));
+            assert!(!p.name.is_empty() && !p.description.is_empty());
+        }
+    }
 }
